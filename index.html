@@ -281,7 +281,7 @@ auth_type=userpass
 username=1000
 password=Secret1000!
 
-[aor-1000]
+[1000]
 type=aor
 max_contacts=1
 
@@ -291,8 +291,9 @@ transport=transport-udp
 context=from-internal
 disallow=all
 allow=ulaw
+dtmf_mode=rfc4733
 auth=auth-1000
-aors=aor-1000
+aors=1000
 callerid="Caller" &lt;1000&gt;
 
 ; --- Agent 2001 (agent 2002 is configured identically) ---
@@ -302,7 +303,7 @@ auth_type=userpass
 username=2001
 password=Secret2001!
 
-[aor-2001]
+[2001]
 type=aor
 max_contacts=1
 
@@ -312,8 +313,18 @@ transport=transport-udp
 context=agent-control
 disallow=all
 allow=ulaw
+dtmf_mode=rfc4733
 auth=auth-2001
-aors=aor-2001</code></pre>
+aors=2001</code></pre>
+
+            <p>
+                <strong>Why does the AoR reuse the endpoint’s section name?</strong>
+                The registrar resolves the AoR from the <strong>user part of the <code>To:</code> header</strong>
+                (RFC 3261), so the AoR id must be exactly the SIP username (<code>1000</code>,
+                <code>2001</code>, <code>2002</code>). Asterisk accepts a repeated section name as long as the
+                <code>type=</code> value differs. Naming the AoR <code>aor-1000</code> instead makes every
+                REGISTER fail with <code>404 Not Found — AOR ‘’ not found</code>.
+            </p>
 
             <p>
                 Each softphone registers with its username and password (SIP Digest authentication,
@@ -557,43 +568,52 @@ Queue: sales</code></pre>
             <h3>4.1 Laboratory topology</h3>
 
             <p>
-                The lab runs on a single physical computer with a dual-boot Windows/Linux installation.
-                Windows stays as the working environment and hosts <strong>VirtualBox</strong>; inside it,
-                an <strong>Ubuntu Desktop 24.04 LTS</strong> virtual machine runs Asterisk. The virtual network
-                adapter is configured in <em>bridged</em> mode, so the VM and the Windows host share the same
-                LAN segment and can reach each other directly — no NAT traversal is needed. Linphone runs on
-                Windows as the caller (extension 1000) and as the two agents (2001 and 2002); additional
-                callers can be registered from mobile phones on the same Wi-Fi network.
+                The lab runs on a single Windows laptop that hosts <strong>VirtualBox</strong>; inside it,
+                an <strong>Ubuntu Desktop 24.04 LTS</strong> virtual machine runs Asterisk. The VM has two
+                network adapters: <strong>NAT</strong> (for Internet access through the machine’s only
+                uplink, USB tethering from a phone) and a <strong>host-only</strong> adapter, which creates a
+                private LAN segment shared exclusively with the Windows host and carries all SIP traffic.
+                That is why every address in this project belongs to <code>192.168.56.0/24</code>. Linphone
+                runs on Windows as the caller (extension 1000) and as the two agents (2001 and 2002).
             </p>
 
-            <p class="listing-caption">Figure 4.1 — Topology of the laboratory setup (example addresses)</p>
-            <pre><code>   Windows host (192.168.1.20)                Ubuntu VM - bridged (192.168.1.50)
+            <p class="listing-caption">Figure 4.1 — Topology of the laboratory setup</p>
+            <pre><code>   Windows host                                 Ubuntu VM - NAT + Host-Only
    ┌────────────────────────────┐             ┌────────────────────────────────┐
    │ Linphone 1000  (caller)    │  UDP 5060   │ Asterisk 20 (PJSIP)            │
    │ Linphone 2001  (agent)     │ ──────────► │  · pjsip.conf                  │
    │ Linphone 2002  (agent)     │  RTP        │  · extensions.conf + IVR       │
    │ Wireshark (capture)        │ ◄────────── │  · queues.conf (sales/support) │
    │ Web browser (this website) │  20000+     │  · CDR + AMI                   │
-   └────────────────────────────┘             └────────────────────────────────┘</code></pre>
+   └────────────────────────────┘             └────────────────────────────────┘
+        host-only: 192.168.56.1          NIC2 host-only: 192.168.56.100
+        NIC1 NAT: 10.0.2.15 (Internet, enp0s3)</code></pre>
 
             <p>
-                The addresses above are examples: the real address of the VM is discovered with
-                <code>ip addr show</code> (look for <code>eth0</code>/<code>enp0s3</code>) and must be written
-                into Linphone's <em>domain</em> field and into the SIPp command later.
+                The addresses above are the ones used in this project; they were discovered with
+                <code>ip addr show</code> (interface <code>enp0s8</code>) and written into Linphone’s
+                <em>domain</em> field and into the SIPp command later. With bridged networking they would
+                instead be the LAN addresses of the physical network — the configuration itself is
+                identical, only the numbers change.
             </p>
 
             <h3>4.2 Building the server</h3>
 
             <ol>
-                <li>Install <strong>VirtualBox</strong> on Windows and create a VM with 2 CPUs, 4 GB RAM, a
-                    25 GB virtual disk and an Ubuntu Desktop 24.04 LTS image.</li>
-                <li>In the VM settings set <strong>Network → Adapter 1 → Attached to: Bridged Adapter</strong>.
-                    This is the single most important setting for SIP to work.</li>
+                <li>Install <strong>VirtualBox</strong> on Windows and create a VM with 4 CPUs, 4 GB RAM, a
+                    40 GB virtual disk and an Ubuntu Desktop 24.04 LTS image.</li>
+                <li>In the VM settings add two network adapters:
+                    <strong>Adapter 1 → Attached to: NAT</strong> (Internet) and
+                    <strong>Adapter 2 → Attached to: Host-Only Adapter</strong> (SIP, 192.168.56.100).
+                    Host-only is the single most important setting for SIP to work here.</li>
                 <li>Install Ubuntu and, in the VM, run:
                     <pre><code>sudo apt update
-sudo apt install asterisk asterisk-sounds-en espeak-ng sox sip-tester tshark</code></pre>
+sudo apt install asterisk asterisk-core-sounds-en espeak-ng sox sip-tester tshark</code></pre>
                     The package <code>sip-tester</code> provides SIPp (lecture 6
-                    <a href="#ref-19">[19]</a>) and <code>tshark</code> is the command-line Wireshark.</li>
+                    <a href="#ref-19">[19]</a>) and <code>tshark</code> is the command-line Wireshark.
+                    Note that the sounds package is called
+                    <code>asterisk-core-sounds-en</code> — there is no <code>asterisk-sounds-en</code>
+                    package in Ubuntu 24.04.</li>
                 <li><strong>Take a VirtualBox snapshot here</strong> (&ldquo;clean install&rdquo;) — it lets us
                     return to a working state if a later configuration breaks the server.</li>
                 <li>Check the installation:
@@ -630,14 +650,19 @@ sudo asterisk -rx "queue reload all"</code></pre>
             <pre><code>espeak-ng -w /tmp/welcome.wav -s 135 \
   "Welcome to the VoIP call center. Press 1 for Sales, 2 for Technical Support, or 0 for the operator."
 sox /tmp/welcome.wav -r 8000 -c 1 -b 16 /tmp/cc-welcome.wav
-sudo cp /tmp/cc-welcome.wav /var/lib/asterisk/sounds/en/
-sudo chown asterisk:asterisk /var/lib/asterisk/sounds/en/cc-welcome.wav</code></pre>
+sox /tmp/cc-welcome.wav /tmp/cc-welcome.gsm
+sudo cp /tmp/cc-welcome.wav /tmp/cc-welcome.gsm /usr/share/asterisk/sounds/en/
+sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></pre>
 
             <p>
                 The same procedure produces <code>cc-you-are-next.wav</code>,
                 <code>cc-please-hold.wav</code> and <code>cc-no-agent-available.wav</code>. Other prompts
                 (<code>hello-world</code>, <code>invalid</code>, <code>agent-loginok</code>) come from the
-                <code>asterisk-sounds-en</code> package. After copying the prompts and the configs, take a
+                <code>asterisk-core-sounds-en</code> package. On Debian/Ubuntu the sound directory is
+                <code>/usr/share/asterisk/sounds/en/</code> — check it with
+                <code>asterisk -rx "core show settings" | grep astdatadir</code>; the
+                <code>/var/lib/asterisk/sounds/</code> path quoted in some guides does not exist here.
+                After copying the prompts and the configs, take a
                 second snapshot (&ldquo;configured call center&rdquo;).
             </p>
 
@@ -650,7 +675,7 @@ sudo chown asterisk:asterisk /var/lib/asterisk/sounds/en/cc-welcome.wav</code></
             <ul>
                 <li><strong>Username:</strong> 1000 (caller), 2001 and 2002 (agents);</li>
                 <li><strong>Password:</strong> the one from <code>pjsip.conf</code> (e.g. <code>Secret1000!</code>);</li>
-                <li><strong>Domain:</strong> the VM's IP address (e.g. <code>192.168.1.50</code>);</li>
+                <li><strong>Domain:</strong> the VM's host-only IP address (<code>192.168.56.100</code>);</li>
                 <li><strong>Transport:</strong> UDP, port 5060; <strong>codec:</strong> PCMU/G.711u (ulaw),
                     matching <code>allow=ulaw</code> in the endpoint configuration.</li>
             </ul>
@@ -733,12 +758,18 @@ sudo chown asterisk:asterisk /var/lib/asterisk/sounds/en/cc-welcome.wav</code></
 
             <p>
                 To prove that the signaling and the media really traverse our server, we capture the traffic
-                on the VM during a call. Because the adapter is bridged, Wireshark on the Windows host can see
-                the same packets; we also capture on the server itself with <code>tshark</code>:
+                on the VM during a call. Because the Windows host and the VM share the host-only
+                network, Wireshark running on the Windows host sees the same packets; we also capture on
+                the server itself with <code>tshark</code>:
             </p>
 
-            <pre><code>sudo tshark -i eth0 -w /tmp/callcenter.pcap \
+            <pre><code>sudo tshark -i enp0s8 -w /tmp/callcenter.pcap \
   -f "port 5060 or (udp portrange 20000-30000)"</code></pre>
+
+            <p>
+                <code>enp0s8</code> is the host-only interface that carries the SIP traffic coming from
+                Windows; <code>-i any</code> captures on every interface at once.
+            </p>
 
             <p>
                 In Wireshark, the display filter <code>sip || rtp</code> shows exactly the protocol sequence
@@ -758,7 +789,7 @@ sudo chown asterisk:asterisk /var/lib/asterisk/sounds/en/cc-welcome.wav</code></
                 and the destination number <code>500</code> reaches our IVR:
             </p>
 
-            <pre><code>sipp -sn uac 192.168.1.50 -s 500 -au 1000 -ap 'Secret1000!' \
+            <pre><code>sipp -sn uac 192.168.56.100 -s 500 -au 1000 -ap 'Secret1000!' \
      -r 2 -rp 3000 -l 5 -m 10 -d 20000 -aa</code></pre>
 
             <p>
@@ -809,11 +840,15 @@ sudo chown asterisk:asterisk /var/lib/asterisk/sounds/en/cc-welcome.wav</code></
                     <code>auth</code>, the <code>aor</code> association and UDP 5060 reachability;
                     use <code>pjsip show contacts</code>.</li>
                 <li><strong>Call connects but no audio</strong> → check the firewall and the RTP port range
-                    in <code>rtp.conf</code> (default UDP 20000–30000), and that the VM uses bridged networking.</li>
-                <li><strong>DTMF not recognized by the IVR</strong> → set <code>dtmfmode=rfc2833</code>
+                    in <code>rtp.conf</code> (default UDP 20000–30000), and that the RTP packets really
+                    flow on the host-only network (<code>192.168.56.0/24</code>).</li>
+                <li><strong>DTMF not recognized by the IVR</strong> → set <code>dtmf_mode=rfc4733</code>
                     in the endpoint and verify the telephone-event packets in Wireshark
-                    <a href="#ref-20">[20]</a>.</li>
-                <li><strong>A prompt is missing</strong> → reinstall <code>asterisk-sounds-en</code> or
+                    <a href="#ref-20">[20]</a>. Note that the option is
+                    <code>dtmf_mode</code> (underscore) in <code>res_pjsip</code>: the legacy name
+                    <code>dtmfmode</code> belongs to <code>chan_sip</code> and makes the whole
+                    endpoint fail to load.</li>
+                <li><strong>A prompt is missing</strong> → reinstall <code>asterisk-core-sounds-en</code> or
                     generate that prompt with eSpeak-ng, as in §4.3.</li>
                 <li><strong>Agents do not ring</strong> → run <code>queue show</code> and check member states;
                     a statically configured member and a dynamic <code>AddQueueMember</code> of the same

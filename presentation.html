@@ -131,7 +131,7 @@ type=auth
 username=2001
 password=Secret2001!
 
-[aor-2001]
+[2001]
 type=aor
 max_contacts=1
 
@@ -139,9 +139,9 @@ max_contacts=1
 type=endpoint
 context=agent-control
 allow=ulaw
-dtmfmode=rfc2833
+dtmf_mode=rfc4733
 auth=auth-2001
-aors=aor-2001
+aors=2001
                 </code></pre>
                 <p class="note">Full listings (with the caller and the other agent) are in the
                     documentation: <a href="index.html#technology" class="doc-link">Technology section &rarr;</a></p>
@@ -178,15 +178,16 @@ exten =&gt; 2,1,Set(SELECTED_QUEUE=support) &rarr; Queue(${SELECTED_QUEUE},,,,12
                 <h2>Laboratory setup</h2>
             </header>
             <div class="slide-body">
-                <pre class="callflow"><code>   Windows (Dual Boot)                    Ubuntu VM - bridged
-   ┌────────────────────────────┐     ┌──────────────────────────────┐
-   │ Linphone 1000  (caller)    │────►│ Asterisk 20 (PJSIP)          │
-   │ Linphone 2001  (agent)     │     │  · pjsip.conf                │
-   │ Linphone 2002  (agent)     │     │  · extensions.conf + IVR     │
-   │                            │◄────│  · queues.conf               │
-   │                            │ RTP │  · CDR + AMI                 │
-   │ Wireshark (capture)        │     └──────────────────────────────┘
+                <pre class="callflow"><code>   Windows (VirtualBox host)              Ubuntu VM - NAT + Host-Only
+   ┌────────────────────────────┐     ┌──────────────────────────────────┐
+   │ Linphone 1000  (caller)    │────►│ Asterisk 20 (PJSIP)              │
+   │ Linphone 2001  (agent)     │     │  · pjsip.conf                    │
+   │ Linphone 2002  (agent)     │     │  · extensions.conf + IVR         │
+   │                            │◄────│  · queues.conf                   │
+   │                            │ RTP │  · CDR + AMI                     │
+   │ Wireshark (capture)        │     └──────────────────────────────────┘
    └────────────────────────────┘
+      host-only 192.168.56.1  ◄──►  192.168.56.100   (NAT 10.0.2.15 = Internet)
                 </code></pre>
                 <ol>
                     <li>Caller 1000 dials <code>500</code> &rarr; IVR welcome prompt &rarr; evidence: <code>cc-ivr.png</code></li>
