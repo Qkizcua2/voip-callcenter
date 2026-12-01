@@ -3,4 +3,4 @@
 *.png binary
 *.pcapng binary
 # Preserve raw tool output, including its deliberate column-padding spaces.
-lab/evidence/* -text whitespace=-blank-at-eol
+lab/evidence/* -text whitespace=-blank-at-eol,-blank-at-eof

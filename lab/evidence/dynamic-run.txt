@@ -1,0 +1,4 @@
+2-login exit_code=0
+3-repeat-login exit_code=0
+4-logout exit_code=0
+5-repeat-logout exit_code=0

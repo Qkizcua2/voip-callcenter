@@ -1,0 +1,11 @@
+{
+  "authenticated_calls": 4,
+  "sipp_successes": 4,
+  "sipp_failures": 0,
+  "login_status": "ADDED",
+  "repeat_login_status": "MEMBERALREADY",
+  "logout_status": "REMOVED",
+  "repeat_logout_status": "NOTINQUEUE",
+  "dynamic_member": "PJSIP/2001",
+  "duplicate_members_created": 0
+}

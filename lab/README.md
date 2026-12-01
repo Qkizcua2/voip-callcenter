@@ -126,7 +126,8 @@ It asks you to place and answer calls in Linphone; it does not automate the UI.
 5. Hang up → check `tail /var/log/asterisk/cdr-csv/Master.csv`.
 6. Optional: if testing dynamic membership, first comment out the static member
    lines in `queues.conf`, reload queues, and use `*88`/`*89` to join/leave Sales.
-   This optional login/logout path has not yet been validated in the recorded run.
+   This path was validated with four authenticated SIP calls, including repeated
+   login/logout. Run `sudo bash run_dynamic_agents.sh` for the same membership test.
    A queue timeout alone does not prove that a voicemail recording was saved.
 7. For the separately validated fallback, run `sudo bash run_voicemail_probe.sh`.
    This temporarily pauses both Sales members, calls the normal IVR, streams a
@@ -190,3 +191,28 @@ dials produce additional CDR rows and must not be counted as new callers.
 
 While it runs: `sudo asterisk -rx 'queue show sales'`. The helper script needs
 root access to the Asterisk socket and log files but contains no SSH password.
+
+## 8. Dynamic agent membership test
+
+Install the corrected `extensions.conf` first: PJSIP uses `CHANNEL(endpoint)`,
+not the older `CHANNEL(peername)`, to derive `PJSIP/2001`. With no active calls
+or simultaneous configuration edits, run:
+
+```bash
+sudo bash run_dynamic_agents.sh
+```
+
+The helper saves queues.conf, temporarily disables only the static Sales members,
+and places four real SIP calls as authenticated endpoint 2001 using
+`agent_control.xml`. It checks ADDED → MEMBERALREADY → REMOVED → NOTINQUEUE
+against the queue snapshots and application logs, and restores the original
+static queue in its exit handler. The existing Support member is unchanged.
+It refuses to start if active PJSIP calls or existing dynamic Sales members are
+present. The default password is the published lab password; for a different
+password, pass `AGENT_PASSWORD` to the root process without putting it in the XML.
+
+The caller binds to 127.0.0.1:5064, deliberately avoiding the source-IP match
+for the digest-free load generator. Authentication uses an explicit second
+INVITE with `[authentication]`; `auth="true"` on the 401 receive only stores
+the challenge and does not automatically send that INVITE. The result directory
+retains all four SIPp outputs, queue membership snapshots, CDR and status logs.

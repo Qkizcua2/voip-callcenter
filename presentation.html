@@ -239,7 +239,7 @@ exten =&gt; 2,1,Set(SELECTED_QUEUE=support) &rarr; Queue(${SELECTED_QUEUE},,,,12
                     <li><strong>Negative:</strong> steep learning curve, no default GUI, dialplan typos
                         silently change flows — we configured everything by hand to understand it.</li>
                     <li><strong>Our contribution:</strong> unified IVR→queue design via channel variable;
-                         configured <code>*88</code>/<code>*89</code> login/logout (optional path not tested); eSpeak-ng prompts;
+                         validated <code>*88</code>/<code>*89</code> login/logout (4 authenticated calls); eSpeak-ng prompts;
                         reproducible lab (SIPp + CDR + Wireshark) shipped with the docs.</li>
                 </ul>
             </div>

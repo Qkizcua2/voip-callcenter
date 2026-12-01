@@ -117,4 +117,35 @@ on the host; public metadata and the CDR are in `evidence/`.
 
 Both queue members were unpaused after the test. This is a separate functional
 test, not an additional row in either the nine-call manual window or ten-call
-load window. Dynamic agent login/logout remains an unvalidated optional path.
+load window. Dynamic agent login/logout was subsequently validated separately.
+
+## Dynamic agent login/logout validation
+
+Evidence directory: `dynamic-20261201T182915Z-14098`, copied to the host. Four
+authenticated calls as endpoint 2001, not the IP-identified `sipp-test` endpoint:
+the SIPp socket bound to 127.0.0.1:5064. Each scenario requires a 401 challenge,
+ACKs it, sends a second INVITE containing digest Authorization, ACKs the 200
+answer and replies to the remote BYE. All four scenarios exited with code 0.
+
+Before testing, the PJSIP dialplan accessor was corrected from `CHANNEL(peername)`
+to `CHANNEL(endpoint)`. Sales static entries were disabled temporarily; Support
+was not changed. The observed sequence was:
+
+| Dialled code | Result variable | Recorded status | Sales members after the call |
+|---|---|---|---|
+| *88 | AQMSTATUS | ADDED | PJSIP/2001, dynamic |
+| *88 again | AQMSTATUS | MEMBERALREADY | PJSIP/2001, dynamic, no duplicate |
+| *89 | RQMSTATUS | REMOVED | None |
+| *89 again | RQMSTATUS | NOTINQUEUE | None |
+
+The queue log records `1796149756|1796149755.2|sales|PJSIP/2001|ADDMEMBER|`
+and `1796149761|1796149760.6|sales|PJSIP/2001|REMOVEMEMBER|`.
+Four CDR rows record source 2001, destinations *88/*89, context agent-control
+and ANSWERED. The public `evidence/dynamic-*` files retain per-call SIPp output,
+the membership snapshots, status logs, CDR, queue events and JSON summary.
+
+The helper restored the original queues.conf and the two static Sales members
+after testing. The endpoint-accessor correction remains installed. This proves
+the SIP/dialplan membership path; it is not a claim that the Linphone buttons
+were manually used or that a call was routed to the member during this test.
+These four calls are excluded from the manual and load result columns.

@@ -1,0 +1,4 @@
+sales has 0 calls (max 10) in 'ringall' strategy (0s holdtime, 0s talktime), W:0, C:0, A:1, SL:0.0%, SL2:0.0% within 0s
+   No Members
+   No Callers
+

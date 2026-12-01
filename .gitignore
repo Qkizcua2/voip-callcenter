@@ -13,5 +13,6 @@ lab/results-*/
 lab/media-*/
 lab/voicemail-*/
 lab/demo-*/
+lab/dynamic-*/
 lab/voicemail_probe.xml
 __pycache__/

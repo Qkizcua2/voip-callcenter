@@ -1,0 +1,6 @@
+sales has 0 calls (max 10) in 'ringall' strategy (0s holdtime, 0s talktime), W:0, C:0, A:1, SL:0.0%, SL2:0.0% within 0s
+   Members: 
+      Agent-2002 (PJSIP/2002) (ringinuse enabled)[0m[0m[0m ([1;32;40mNot in use[0m) has taken no calls yet [1;33;40m(login was 0 secs ago)[0m
+      Agent-2001 (PJSIP/2001) (ringinuse enabled)[0m[0m[0m ([1;32;40mNot in use[0m) has taken no calls yet [1;33;40m(login was 0 secs ago)[0m
+   No Callers
+
