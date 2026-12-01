@@ -61,6 +61,7 @@ html, body {
     margin-bottom: 0.5rem;
 }
 
+.slide-header h1,
 .slide-header h2 {
     font-size: 2.1rem;
     color: var(--accent);
@@ -247,6 +248,7 @@ table.soc td.num {
         color: #000;
     }
 
+    .slide-header h1,
     .slide-header h2 {
         color: #333;
         border-bottom-color: #bbb;

@@ -20,6 +20,19 @@ The website is static HTML/CSS/JS — no build step is required.
 | `js/main.js` | Scroll-spy navigation and mobile menu |
 | `js/presentation.js` | Slide navigation: arrows, space, j/k, Esc (open web) |
 | `lab/` | Asterisk configuration files and lab guide used by the practical demonstration |
+| `images/` | Retained screenshots of the real Linphone demonstration |
+| `lab/MEASUREMENTS.md` | Measurement scope, queue/CDR interpretation and test limitations |
+| `validate_site.py` | Offline HTML structure, local links, IDs and image-alt checks |
+
+## Local checks
+
+```bash
+python validate_site.py
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8765/ in a browser. The structural checker uses only the
+Python standard library; it is not a replacement for a full HTML validator.
 
 ## Repository state
 
@@ -42,6 +55,8 @@ GitHub Pages rebuilds automatically within a minute.
 
 ## Note about the lab files
 
-The `lab/` files are meant to be copied into the Ubuntu virtual machine running Asterisk
-(`/etc/asterisk/`). They are served as plain text by GitHub Pages, so they can also be
-downloaded directly from the website.
+Only the four `lab/*.conf` files belong in `/etc/asterisk/`. Keep the XML scenarios
+and shell helpers together in a working lab directory; see `lab/README.md`.
+The example SIP passwords are intentionally published lab credentials. Do not
+reuse them on an exposed or production server. The IP-identified SIPp endpoint
+is also a lab-only exception, not a public access policy.

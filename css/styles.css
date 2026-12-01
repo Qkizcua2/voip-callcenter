@@ -283,6 +283,16 @@ body {
 
 /* Pending-section placeholder */
 
+.evidence-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+}
+.evidence-gallery figure { margin: 0; min-width: 0; }
+.evidence-gallery img { width: 100%; height: auto; display: block; border-radius: 6px; }
+.evidence-gallery figcaption { margin-top: .5rem; font-size: .9rem; color: var(--text-muted, #666); }
+
 .pending {
     background: #fbfcfe;
     border: 1px dashed #c4ccd6;

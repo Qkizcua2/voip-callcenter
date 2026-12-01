@@ -358,7 +358,7 @@ exten =&gt; _2XXX,1,NoOp(Internal call to ${EXTEN})
  same =&gt; n,Hangup()
 
 ; everything else goes to the IVR (most specific pattern wins)
-exten =&gt; _.,1,Goto(ivr-main,s,1)</code></pre>
+exten =&gt; _X.,1,Goto(ivr-main,s,1)</code></pre>
 
             <h3>3.4 Designing the IVR</h3>
 
@@ -434,7 +434,7 @@ strategy=ringall
 timeout=15
 retry=5
 maxlen=10
-joinannounce=cc-you-are-next
+announce-position=yes
 announce-frequency=30
 periodic-announce-frequency=60
 periodic-announce=cc-please-hold
@@ -689,8 +689,10 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
             <h3>4.5 Demonstration scenario: a call from start to finish</h3>
 
             <p>
-                The following script is executed live and each step is captured as evidence for the website.
-                In the table, &ldquo;evidence&rdquo; means a screenshot or the corresponding CLI output.
+                The following table separates the intended demonstration steps from the evidence
+                actually retained. Screenshots show the softphone state; the queue log and CDR
+                provide the server-side evidence. An expected observation is not a claim that
+                every optional function has been validated.
             </p>
 
             <table>
@@ -707,46 +709,84 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
                         <td>1</td>
                         <td>Show <code>pjsip show contacts</code> and <code>queue show</code></td>
                         <td>3 registered endpoints; <code>sales</code> has 2 members,<br><code>support</code> has 1</td>
-                        <td><code>cc-registration.png</code></td>
+                        <td><a href="images/cc-accounts.png">Registered softphone accounts</a>; current CLI contacts listed below</td>
                     </tr>
                     <tr>
                         <td>2</td>
-                        <td>Caller 1000 dials <code>500</code> (matches the <code>_.</code> pattern)</td>
+                        <td>Caller 1000 dials <code>500</code> (matches the <code>_X.</code> pattern)</td>
                         <td>The welcome prompt is heard; DTMF 1/2/0 accepted</td>
-                        <td><code>cc-ivr.png</code></td>
+                        <td><a href="images/cc-ivr.png">Call to 500</a></td>
                     </tr>
                     <tr>
                         <td>3</td>
                         <td>Press <strong>1</strong> (Sales)</td>
                         <td>Caller hears the position announcement and music on hold;<br><code>queue show sales</code> shows 1 waiting caller</td>
-                        <td><code>cc-queue.png</code></td>
+                        <td><a href="images/cc-dtmf.png">DTMF 1 sent</a>; sales ENTERQUEUE events in the log</td>
                     </tr>
                     <tr>
                         <td>4</td>
                         <td>Agents 2001 and 2002 ring (<code>ringall</code>); 2001 answers</td>
                         <td>Audio bridge established; <code>core show channels</code> shows 2 channels</td>
-                        <td><code>cc-agent.png</code></td>
+                        <td><a href="images/cc-agent.png">Agent-side call</a>; CONNECT and COMPLETEAGENT events</td>
                     </tr>
                     <tr>
                         <td>5</td>
                         <td>Second caller presses <strong>2</strong> (Support)</td>
-                        <td>Call goes to agent 2002; demonstrates queue selection by IVR</td>
-                        <td><code>cc-second-queue.png</code></td>
+                        <td>Call enters support and rings its configured member, 2002</td>
+                        <td>Support ENTERQUEUE and RINGNOANSWER events retained; no support agent connection recorded</td>
                     </tr>
                     <tr>
                         <td>6</td>
                         <td>A hangup, then inspect the CDR file</td>
                         <td>New CSV row with <code>duration</code>, <code>billsec</code> and <code>ANSWERED</code></td>
-                        <td><code>cc-cdr.png</code></td>
+                        <td>Recorded CSV excerpt below</td>
                     </tr>
                     <tr>
                         <td>7</td>
                         <td>Optional: agents dial <code>*89</code> to log out, then a new call arrives</td>
-                        <td>Call waits until the queue timeout and falls back to voicemail</td>
-                        <td><code>cc-timeout.png</code></td>
+                        <td>With static members disabled, logout removes dynamic members; timeout follows the fallback dialplan</td>
+                        <td>Separate paused-agent test saved a 33-second synthetic-tone voicemail (§4.8); dynamic logout remains unvalidated</td>
                     </tr>
                 </tbody>
             </table>
+
+            <div class="evidence-gallery">
+                <figure>
+                    <a href="images/cc-accounts.png"><img src="images/cc-accounts.png" alt="Linphone accounts 1000, 2001 and 2002 with green registration indicators" loading="lazy"></a>
+                    <figcaption>Three laboratory accounts registered to 192.168.56.100.</figcaption>
+                </figure>
+                <figure>
+                    <a href="images/cc-ivr.png"><img src="images/cc-ivr.png" alt="Linphone call to extension 500 at seven seconds" loading="lazy"></a>
+                    <figcaption>Caller-side connection to the IVR; this alone does not prove agent service.</figcaption>
+                </figure>
+                <figure>
+                    <a href="images/cc-dtmf.png"><img src="images/cc-dtmf.png" alt="In-call numeric pad showing DTMF digit 1 sent to 500" loading="lazy"></a>
+                    <figcaption>Digit 1 selects Sales.</figcaption>
+                </figure>
+                <figure>
+                    <a href="images/cc-agent.png"><img src="images/cc-agent.png" alt="Agent-side Linphone call with Caller at 45 seconds" loading="lazy"></a>
+                    <figcaption>Agent-side call state. The server logs independently record connection and completion.</figcaption>
+                </figure>
+            </div>
+
+            <p>CLI contact snapshot: three registered softphones plus the static SIPp test contact.
+                <code>NonQual</code> means qualification is not enabled; it is not a measured latency.</p>
+            <pre><code>1000      sip:1000@192.168.56.1;transport=udp    NonQual
+2001      sip:2001@192.168.56.1;transport=udp    NonQual
+2002      sip:2002@192.168.56.1;transport=udp    NonQual
+sipp-test sip:192.168.56.100:5061               NonQual</code></pre>
+
+            <p>One retained CDR row from the manual Sales demonstration:</p>
+            <pre><code>"","1000","s","call-queue","""Caller"" &lt;1000&gt;","PJSIP/1000-00000000","PJSIP/2001-00000001","Queue","sales,,,,120","2026-12-01 15:24:53","2026-12-01 15:24:53","2026-12-01 15:32:45",471,471,"ANSWERED","DOCUMENTATION","1796138693.0",""</code></pre>
+            <p>
+                Here <code>src=1000</code>, <code>dst=s</code> in <code>call-queue</code>,
+                and <code>dstchannel=PJSIP/2001-00000001</code>. The exported
+                <code>duration</code> and <code>billsec</code> are both 471 seconds,
+                with <code>disposition=ANSWERED</code>. Queue events independently report
+                a two-second hold and 472 seconds of agent talk for the same unique ID.
+                These are different accounting sources; the recorded CSV integers are
+                reproduced as exported rather than recalculated from displayed timestamps.
+            </p>
 
             <div class="callout info">
                 <strong>Demo tip:</strong> for step 7, temporarily reduce the <code>Queue()</code> timeout from
@@ -764,7 +804,7 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
             </p>
 
             <pre><code>sudo tshark -i enp0s8 -w /tmp/callcenter.pcap \
-  -f "port 5060 or (udp portrange 20000-30000)"</code></pre>
+  -f "port 5060 or (udp portrange 10000-20000)"</code></pre>
 
             <p>
                 <code>enp0s8</code> is the host-only interface that carries the SIP traffic coming from
@@ -772,40 +812,95 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
             </p>
 
             <p>
-                In Wireshark, the display filter <code>sip || rtp</code> shows exactly the protocol sequence
-                studied in class: <code>REGISTER → 200 OK</code>, <code>INVITE → 100 Trying → 180 Ringing →
-                200 OK → ACK</code>, the DTMF digits sent as RFC 2833 telephone-event packets
-                <a href="#ref-20">[20]</a>, the RTP audio stream, and finally <code>BYE → 200 OK</code>.
-                The Wireshark <em>Telephony → RTP Streams</em> view can even play back the captured
-                conversation — a very strong piece of evidence for the demonstration.
+                Use the Wireshark display filter <code>sip || rtp</code> to inspect signalling
+                and decoded media. Softphone calls may include digest challenges, ringing and
+                RFC 4733 telephone-event DTMF. The retained media probe below is different:
+                it uses an IP-identified endpoint, answers immediately at the IVR, and sends
+                no DTMF. A generic expected SIP flow is not a substitute for the actual capture.
+            </p>
+
+            <h4>Recorded local IVR echo probe</h4>
+            <p>
+                <code>sudo bash run_media_probe.sh</code> makes one ten-second call and echoes
+                the received IVR audio with SIPp <code>-rtp_echo</code>. Both processes run on
+                this VM, so the capture interface is <code>lo</code>, not <code>enp0s8</code>.
+                SIPp and capture both exited with code 0. Download the
+                <a href="lab/evidence/ivr-echo.pcapng">actual PCAPNG</a>,
+                <a href="lab/evidence/sip-sequence.tsv">SIP sequence</a> and
+                <a href="lab/evidence/rtp-streams.txt">tshark RTP statistics</a>.
+            </p>
+            <pre><code>Relative time (s)    Recorded message
+0.000000             SIPp → Asterisk  INVITE
+0.012227             Asterisk → SIPp  100 Trying
+0.025514             Asterisk → SIPp  200 OK
+0.026925             SIPp → Asterisk  ACK
+10.037003            SIPp → Asterisk  BYE
+10.039687            Asterisk → SIPp  200 OK</code></pre>
+            <table>
+                <thead><tr><th>RTP direction / ports</th><th>Codec</th><th>Packets</th><th>Observed loss</th><th>Mean delta</th><th>Mean / max jitter</th></tr></thead>
+                <tbody>
+                    <tr><td>Asterisk 12618 → SIPp 6200</td><td>PCMU</td><td>417</td><td>0 (0%)</td><td>20.194 ms</td><td>1.516 / 10.423 ms</td></tr>
+                    <tr><td>SIPp 6200 → Asterisk 12618 (echo)</td><td>PCMU</td><td>417</td><td>0 (0%)</td><td>20.192 ms</td><td>1.691 / 10.593 ms</td></tr>
+                </tbody>
+            </table>
+            <p>
+                Both directions use 192.168.56.100 and SSRC <code>0x109068E8</code>:
+                the echo returns the original RTP packets rather than producing independent
+                speech. The streams contain about 8.48 seconds of captured audio. These are
+                local synthetic-media measurements, not WAN performance, a two-person
+                conversation or a MOS estimate. The older host-only capture had too few
+                RTP packets for a meaningful quality claim and is not used for this table.
             </p>
 
             <h3>4.7 Generating load with SIPp</h3>
 
             <p>
                 To show that the queue behaves correctly under more than one call, we use SIPp
-                <a href="#ref-19">[19]</a> to generate several simultaneous callers. The default
-                <code>uac</code> scenario is enough; digest credentials are passed with <code>-au/-ap</code>
-                and the destination number <code>500</code> reaches our IVR:
+                <a href="#ref-19">[19]</a> to generate several simultaneous callers. Our custom
+                <a href="lab/load_uac.xml"><code>load_uac.xml</code></a> scenario calls
+                <code>500</code>, acknowledges the IVR answer, handles in-dialog re-INVITEs,
+                and replies to a remote BYE (or hangs up after an idle timeout).
+                A dedicated laboratory endpoint, <code>sipp-test</code>, is identified by the
+                VM source IP and has no digest authentication. This exception is restricted to
+                the local test generator; the softphone endpoints still require credentials.
             </p>
 
-            <pre><code>sipp -sn uac 192.168.56.100 -s 500 -au 1000 -ap 'Secret1000!' \
-     -r 2 -rp 3000 -l 5 -m 10 -d 20000 -aa</code></pre>
+            <pre><code>sudo bash run_loadtest.sh 1 1
+sudo bash run_loadtest.sh 10 5</code></pre>
 
             <p>
-                This starts two calls per second, with at most five parallel calls, for ten calls total.
-                While it runs, <code>queue show sales</code> shows callers waiting and agents busy; afterwards
-                <code>tail /var/log/asterisk/cdr-csv/Master.csv</code> shows one CDR per generated call.
+                This requests two calls per three seconds, with at most five parallel calls,
+                for ten calls total. The revised scenario uses a 145-second idle receive
+                timeout, restarted after a re-INVITE, rather than a fixed pause. The wrapper
+                caps each run at 420 seconds and saves each run to a separate directory.
+                This scenario does not send caller audio. SIPp success measures the scripted SIP
+                exchange, not agent service or two-way voice quality. While it runs,
+                <code>queue show sales</code> shows the live queue; afterwards,
+                <code>queue_log</code> distinguishes agent connections, abandonment and queue
+                timeout, while <code>cdr-csv/Master.csv</code> provides call accounting.
                 This is the bridge between our lab and the monitoring concepts of lecture 11
                 <a href="#ref-15">[15]</a>.
             </p>
 
             <h3>4.8 Measurements and results</h3>
 
-            <div class="pending">
-                <strong>To be completed after running the lab.</strong> The table below is the template to
-                fill in with the real measurements obtained on our setup. No values are invented here —
-                the final website will contain the recorded data and the screenshots listed in section 4.5.
+            <p>
+                The following values come from the recorded <code>queue_log</code> events.
+                The manual window contains nine queue entries; a later single-call SIPp
+                diagnostic is excluded. The load window contains ten distinct queue call IDs.
+                See the <a href="lab/MEASUREMENTS.md">measurement scope and limitations</a>
+                and per-call <a href="lab/manual-results.csv">manual results</a> /
+                <a href="lab/load-results.csv">final load results</a>.
+            </p>
+
+            <div class="callout info">
+                <strong>Final SIPp validation passed:</strong> exit code 0, ten scripted successes,
+                zero failures, no active calls at completion. Eight in-dialog re-INVITEs and
+                ten remote BYEs were handled without unexpected messages. The 298.66-second
+                run started at 17:54:35 UTC on 1 December 2026. See the
+                <a href="lab/evidence/load-sipp-output.txt">SIPp output</a> and
+                <a href="lab/evidence/load-queue-events.txt">queue events</a>.
+                This small controlled test is not a maximum-capacity benchmark.
             </div>
 
             <table>
@@ -817,19 +912,49 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td>Calls generated</td><td>—</td><td>—</td></tr>
-                    <tr><td>Calls answered by an agent</td><td>—</td><td>—</td></tr>
-                    <tr><td>Calls that reached voicemail / timed out</td><td>—</td><td>—</td></tr>
-                    <tr><td>Maximum callers waiting in queue</td><td>—</td><td>—</td></tr>
-                    <tr><td>Average waiting time (s)</td><td>—</td><td>—</td></tr>
+                    <tr><td>Distinct queue entries</td><td>9</td><td>10</td></tr>
+                    <tr><td>Calls connected to an agent</td><td>3</td><td>4</td></tr>
+                    <tr><td>Queue timeout exits (not proof of saved voicemail)</td><td>5</td><td>6</td></tr>
+                    <tr><td>Caller abandonment in queue</td><td>1</td><td>0</td></tr>
+                    <tr><td>Maximum distinct callers waiting (event reconstruction)</td><td>1</td><td>5</td></tr>
+                    <tr><td>Mean wait for connected callers (s)</td><td>6</td><td>63</td></tr>
+                    <tr><td>Mean wait until connection or queue exit, all entries (s)</td><td>76.67</td><td>97.9</td></tr>
                 </tbody>
             </table>
 
             <p>
-                A sample CDR row will be annotated field by field using the terminology of lecture 11
-                (<code>src</code>, <code>dst</code>, <code>billsec</code>, <code>disposition</code>).
-                If time permits, the RTP statistics from Wireshark (packet count, jitter, lost packets)
-                will be added to relate the practical result to the quality concepts of lecture 12
+                Waiting callers are counted by unique queue call ID, removing each caller
+                on connection or exit. Counting channels executing <code>Queue()</code>
+                can include connected calls. CDR retries also produce multiple rows per caller:
+                the final load window has 52 CDR rows (10 ANSWERED, 42 NO ANSWER), not 52
+                generated calls. The four agent connections each recorded 31 seconds of talk
+                time; those controlled lab durations do not validate audio quality.
+                The earlier failed run and intermediate timer failure are separate diagnostic
+                attempts, not pooled into this table; their limitations are documented in
+                <a href="lab/MEASUREMENTS.md">the measurement notes</a>.
+            </p>
+
+            <h4>Separate voicemail fallback test</h4>
+            <p>
+                The final load above preceded the voicemail repair: its timeout calls ended
+                after the no-agent announcement, not a saved message. After disabling conflicting
+                IMAP/ODBC voicemail modules and restoring <code>VoiceMail</code>, a separate
+                generated-tone caller tested the complete fallback with both Sales members
+                temporarily paused. The queue wait was 120 seconds; the CDR records
+                <code>VoiceMail(1000@voip)</code>, ANSWERED, and a 180-second call.
+                A new message, ID <code>1796148290-00000000</code>, was saved with a metadata
+                duration of 33 seconds (the retained WAV is 33.82 seconds at 8 kHz, mono).
+                See the <a href="lab/evidence/voicemail-message.txt">message metadata</a> and
+                <a href="lab/evidence/voicemail-cdr.csv">CDR</a>. The audio was a synthetic
+                440 Hz test tone, not human speech. Both agents were unpaused afterwards.
+                This single functional test is excluded from both table columns.
+            </p>
+
+            <p>
+                The manual CDR excerpt is annotated in §4.5 using <code>src</code>,
+                <code>dst</code>, <code>billsec</code> and <code>disposition</code>.
+                RTP measurements must be interpreted within the capture topology and sample
+                size; they cannot establish conversational quality or a MOS score by themselves
                 <a href="#ref-21">[21]</a>.
             </p>
 
@@ -840,7 +965,7 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
                     <code>auth</code>, the <code>aor</code> association and UDP 5060 reachability;
                     use <code>pjsip show contacts</code>.</li>
                 <li><strong>Call connects but no audio</strong> → check the firewall and the RTP port range
-                    in <code>rtp.conf</code> (default UDP 20000–30000), and that the RTP packets really
+                    in <code>rtp.conf</code> (UDP 10000–20000 in this lab), and that the RTP packets really
                     flow on the host-only network (<code>192.168.56.0/24</code>).</li>
                 <li><strong>DTMF not recognized by the IVR</strong> → set <code>dtmf_mode=rfc4733</code>
                     in the endpoint and verify the telephone-event packets in Wireshark
@@ -850,6 +975,12 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
                     endpoint fail to load.</li>
                 <li><strong>A prompt is missing</strong> → reinstall <code>asterisk-core-sounds-en</code> or
                     generate that prompt with eSpeak-ng, as in §4.3.</li>
+                <li><strong>VoiceMail application missing despite a loaded module</strong> → do not
+                    autoload the IMAP/ODBC variants alongside local-storage <code>app_voicemail.so</code>.
+                    Add <code>noload =&gt; app_voicemail_imap.so</code> and
+                    <code>noload =&gt; app_voicemail_odbc.so</code> under <code>[modules]</code>,
+                    restart only with no active calls, then check <code>core show application VoiceMail</code>.
+                    A loaded-module status alone did not prove application registration in our lab.</li>
                 <li><strong>Agents do not ring</strong> → run <code>queue show</code> and check member states;
                     a statically configured member and a dynamic <code>AddQueueMember</code> of the same
                     extension must not coexist.</li>
@@ -887,7 +1018,7 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
                 point of failure; the built-in queues do not provide omnichannel routing, AI-based
                 prioritization or detailed analytics; and CDR files are only raw data, not reports. For a
                 production contact center, a redundant cluster, a database-backed agent directory and a
-                monitoring stack such as HOMER <a href="#ref-11">[11]</a> would be needed. Nevertheless, for
+                monitoring stack such as HOMER <a href="#ref-15">[15]</a> would be needed. Nevertheless, for
                 learning and for a small organization, we consider open-source Asterisk an excellent choice.
             </p>
 
@@ -909,7 +1040,8 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
                     <strong>Agent self-service login/logout.</strong> The <code>*88</code>/<code>*89</code>
                     codes derive the member interface from <code>${CHANNEL(peername)}</code>, so any agent
                     extension can join or leave the queue without editing <code>queues.conf</code> — a small
-                    but practical, reproduction-friendly detail.
+                    but practical, reproduction-friendly detail. This optional path is configured
+                    but was not validated in the recorded tests; static members must first be disabled.
                 </li>
                 <li>
                     <strong>Fully original voice prompts.</strong> The IVR recordings are generated with
@@ -974,8 +1106,17 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
             </p>
 
             <p>
-                As future work we would consider connecting Linphone directly from the browser through
-                WebRTC <a href="#ref-7">[7]</a>, storing agents and queue rules in a database, adding
+                The final ten-call SIPp run completed all scripted dialogs successfully; four
+                callers connected to an agent and six left the queue on timeout. A separate
+                synthetic-tone test validated a saved voicemail after repair of the module
+                configuration. The RTP echo probe verified local packet exchange, not
+                conversational quality. Dynamic agent login/logout remains an optional,
+                unvalidated path, and the measurements do not establish production capacity.
+            </p>
+
+            <p>
+                As future work we would consider browser-based agents through
+                WebRTC <a href="#ref-11">[11]</a>, storing agents and queue rules in a database, adding
                 TLS/SRTP encryption <a href="#ref-17">[17]</a>, and building a small web dashboard fed by
                 AMI events <a href="#ref-16">[16]</a> to display agent states in real time. These extensions
                 would turn the laboratory setup into a system closer to what commercial environments use
@@ -983,7 +1124,7 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
             </p>
 
             <div class="callout info">
-                <strong>Final statement:</strong> the objectives of the assignment have been met — a
+                <strong>Technical outcome:</strong> the core demonstration has been completed — a
                 selected technology was described in detail, a working practical demonstration was
                 carried out, and the resulting documentation is published as this website.
             </div>
@@ -1020,14 +1161,14 @@ sudo chown asterisk:asterisk /usr/share/asterisk/sounds/en/cc-welcome.*</code></
                     Available at: https://docs.asterisk.org/Configuration/Channel-Drivers/PJSIP/
                     (accessed: 2026).</li>
                 <li id="ref-13">Asterisk Project. <em>Configuring queues — queues.conf.</em> Available at:
-                    https://wiki.asterisk.org/wiki/display/AST/Configuring+Queues (accessed: 2026).</li>
+                    https://docs.asterisk.org/Configuration/Applications/Asterisk-Queues/ (accessed: 1 December 2026).</li>
                 <li id="ref-14">Asterisk Project. <em>Queue() application.</em> Available at:
-                    https://wiki.asterisk.org/wiki/display/AST/Application_Queue (accessed: 2026).</li>
+                    https://docs.asterisk.org/Asterisk_20_Documentation/API_Documentation/Dialplan_Applications/Queue/ (accessed: 1 December 2026).</li>
                 <li id="ref-15">F. Řezáč. <em>VoIP I — Lecture slides 11: Monitoring and Management of SIP
                     Sessions — CDR, HEP protocol, HOMER, Billing.</em> VSB-TU Ostrava, 2024.</li>
                 <li id="ref-16">Asterisk Project. <em>Asterisk Manager Interface (AMI).</em> Available at:
-                    https://wiki.asterisk.org/wiki/display/AST/Asterisk+Manager+Interface
-                    (accessed: 2026).</li>
+                    https://docs.asterisk.org/Configuration/Interfaces/Asterisk-Manager-Interface-AMI/
+                    (accessed: 1 December 2026).</li>
                 <li id="ref-17">F. Řezáč. <em>VoIP I — Lecture slides 13: Introduction to VoIP security —
                     SIP over TLS, S/MIME, SRTP, ZRTP, DTLS.</em> VSB-TU Ostrava, 2024.</li>
                 <li id="ref-18">F. Řezáč, M. Vozňák. <em>VoIP I — Lecture slides 4: SIP protocol —

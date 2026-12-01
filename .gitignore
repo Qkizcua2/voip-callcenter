@@ -7,3 +7,11 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+
+# Generated lab evidence may contain private call data. Publish curated evidence only.
+lab/results-*/
+lab/media-*/
+lab/voicemail-*/
+lab/demo-*/
+lab/voicemail_probe.xml
+__pycache__/

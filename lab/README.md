@@ -41,6 +41,26 @@ sudo asterisk -rx "pjsip reload"
 sudo asterisk -rx "queue reload all"
 ```
 
+For local-storage voicemail, edit `/etc/asterisk/modules.conf` under `[modules]`
+and add the following without replacing unrelated module settings:
+
+```ini
+noload => app_voicemail_imap.so
+noload => app_voicemail_odbc.so
+```
+
+With no active calls, restart Asterisk and check the actual registered application:
+
+```bash
+sudo systemctl restart asterisk
+sudo asterisk -rx 'core show application VoiceMail'
+sudo asterisk -rx 'voicemail show users for voip'
+```
+
+In this VM the alternative voicemail modules failed to load and left the
+local-storage application's names unregistered, although `module show` reported
+the local module Running. The actual registered application is `VoiceMail`.
+
 ## 3. Generate the IVR recordings
 
 The sound directory on Debian/Ubuntu Asterisk is **`/usr/share/asterisk/sounds/en/`**
@@ -95,19 +115,31 @@ section name as long as `type=` differs, which is why `[1000]` appears twice in 
 
 ## 5. Run the demo
 
+Run `sudo bash run_demo.sh` from a terminal inside the VM for an interactive
+observer that saves contacts, live bridge channels and the new queue/CDR rows.
+It asks you to place and answer calls in Linphone; it does not automate the UI.
+
 1. Caller 1000 dials `500` → IVR welcome prompt (`cc-welcome`).
 2. Press `1` → sales queue (agents 2001 and 2002 ring with `ringall`).
 3. Press `2` → support queue (agent 2002 only).
 4. Agent answers → bridge; check `core show channels`.
 5. Hang up → check `tail /var/log/asterisk/cdr-csv/Master.csv`.
-6. Optional: agents dial `*89` to log out, then call again → timeout → voicemail
-   (shorten `Queue()` timeout from 120 to 20 seconds for the demo).
+6. Optional: if testing dynamic membership, first comment out the static member
+   lines in `queues.conf`, reload queues, and use `*88`/`*89` to join/leave Sales.
+   This optional login/logout path has not yet been validated in the recorded run.
+   A queue timeout alone does not prove that a voicemail recording was saved.
+7. For the separately validated fallback, run `sudo bash run_voicemail_probe.sh`.
+   This temporarily pauses both Sales members, calls the normal IVR, streams a
+   synthetic 440 Hz tone and waits 180 seconds before hanging up. It restores
+   member pause states to unpaused on exit and refuses to run if members were
+   already paused. The result directory includes the new message metadata and WAV.
+   Do not run it during a demo or other calls; it changes queue availability.
 
 ## 6. Capture traffic
 
 ```bash
 sudo tshark -i enp0s8 -w /tmp/callcenter.pcap \
-  -f "port 5060 or (udp portrange 20000-30000)"
+  -f "port 5060 or (udp portrange 10000-20000)"
 ```
 
 `enp0s8` is the host-only interface carrying the SIP traffic from Windows; use `-i any` to
@@ -116,11 +148,45 @@ capture on every interface at once.
 In Wireshark use the display filter `sip || rtp`.
 Telephony → RTP Streams can play back the recorded call.
 
+For traffic between SIPp and Asterisk **inside the same VM**, the route to the
+VM's own address uses loopback. `enp0s8` alone does not capture those exchanges.
+`sudo bash run_media_probe.sh` runs a separate ten-second IVR audio echo probe
+with capture on `lo`, UDP signalling port 5063 and media port 6200. It ends before
+the normal menu timeout enters the queue. Run it separately from the load test.
+The probe uses SIPp `-rtp_echo`: received audio is returned to Asterisk. This is
+synthetic IVR echo on one VM, not a human conversation or a WAN quality test.
+Its directory contains the PCAP, SIP sequence, RTP stream statistics and exit code.
+
 ## 7. Generate load with SIPp
 
+The dedicated `sipp-test` endpoint has no digest auth and is identified by the
+VM's own IP (`192.168.56.100`). The softphone endpoints still require credentials.
+This exception is local-lab-only; do not broaden the IP match.
+
+From the directory containing `load_uac.xml` and `run_loadtest.sh`:
+
 ```bash
-sipp -sn uac 192.168.56.100 -s 500 -au 1000 -ap 'Secret1000!' \
-     -r 2 -rp 3000 -l 5 -m 10 -d 20000 -aa
+sudo bash run_loadtest.sh 1 1    # first validate one complete call
+sudo bash run_loadtest.sh 10 5  # ten calls, maximum five concurrent
 ```
 
-While it runs: `queue show sales`. Afterwards: inspect the CDR file.
+The script requests two calls per **three** seconds, not two per second. It keeps
+each run's logs in a separate `results-*` directory. It records the SIPp exit code,
+new queue/CDR rows and a per-call JSON summary. Do not mix the run with other calls.
+Copy that directory to the host after each run; it is the evidence, not just the
+terminal summary.
+
+The revised scenario handles Asterisk re-INVITEs and remote BYE requests. Its
+145-second **idle receive timeout** restarts after a re-INVITE; it is not a fixed
+total call duration and `-d` does not control it. The wrapper caps a run at 420
+seconds. It is signalling-only and does not transmit caller audio.
+
+The initial ten-call run used an earlier pause-based scenario and failed nine
+SIPp calls. Its real queue outcomes and limitations are retained in
+`MEASUREMENTS.md`. The final run completed ten scripted calls with exit code 0,
+handling eight re-INVITEs and ten remote BYEs. A SIPp success
+does not imply agent service: use CONNECT events for that count. Retried agent
+dials produce additional CDR rows and must not be counted as new callers.
+
+While it runs: `sudo asterisk -rx 'queue show sales'`. The helper script needs
+root access to the Asterisk socket and log files but contains no SSH password.

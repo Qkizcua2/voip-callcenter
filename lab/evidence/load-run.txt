@@ -1,0 +1,5 @@
+calls=10
+parallel=5
+queue_start_line=284
+cdr_start_line=235
+sipp_exit_code=0

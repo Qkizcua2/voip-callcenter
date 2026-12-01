@@ -1,0 +1,6 @@
+Running as user "root" and group "root". This could be dangerous.
+========================= RTP Streams ========================
+   Start time      End time     Src IP addr  Port    Dest IP addr  Port       SSRC          Payload  Pkts         Lost   Min Delta(ms)  Mean Delta(ms)   Max Delta(ms)  Min Jitter(ms) Mean Jitter(ms)  Max Jitter(ms) Problems?
+     1.535069     10.016062  192.168.56.100  6200  192.168.56.100 12618 0x109068E8            g711U   417     0 (0.0%)           3.440          20.192          94.832           0.120           1.691          10.593 
+     1.533491     10.015592  192.168.56.100 12618  192.168.56.100  6200 0x109068E8            g711U   417     0 (0.0%)           3.550          20.194          95.051           0.150           1.516          10.423 
+==============================================================

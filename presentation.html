@@ -15,7 +15,7 @@
         <section class="slide" id="s1">
             <header class="slide-header">
                 <span class="slide-kicker">Semestral project — VoIP I</span>
-                <h2>Call Center on Asterisk</h2>
+                <h1>Call Center on Asterisk</h1>
             </header>
             <div class="slide-body">
                 <p><strong>Sergio Alcaide Nieto</strong></p>
@@ -190,12 +190,12 @@ exten =&gt; 2,1,Set(SELECTED_QUEUE=support) &rarr; Queue(${SELECTED_QUEUE},,,,12
       host-only 192.168.56.1  ◄──►  192.168.56.100   (NAT 10.0.2.15 = Internet)
                 </code></pre>
                 <ol>
-                    <li>Caller 1000 dials <code>500</code> &rarr; IVR welcome prompt &rarr; evidence: <code>cc-ivr.png</code></li>
-                    <li>Press <strong>1</strong> &rarr; sales queue &rarr; agents ring (<code>ringall</code>) &rarr; evidence: <code>cc-queue.png</code></li>
-                    <li>Press <strong>2</strong> on a second call &rarr; support queue &rarr; evidence: <code>cc-second-queue.png</code></li>
-                    <li>Hang up &rarr; check CDR row &rarr; evidence: <code>cc-cdr.png</code></li>
-                    <li>Wireshark capture: SIP + RTP streams &rarr; evidence: <code>cc-wireshark.png</code></li>
-                    <li>SIPp load test against the queue &rarr; statistics &rarr; evidence: <code>cc-load.png</code></li>
+                    <li>Caller 1000 dials <code>500</code> &rarr; IVR &rarr; <a href="images/cc-ivr.png">caller screenshot</a></li>
+                    <li>Press <strong>1</strong> &rarr; Sales (<code>ringall</code>) &rarr; <a href="images/cc-dtmf.png">DTMF screenshot</a></li>
+                    <li>Agent 2001 answers &rarr; <a href="images/cc-agent.png">agent screenshot</a> + CONNECT event</li>
+                    <li>Support routing recorded in queue_log; no Support agent connection recorded</li>
+                    <li>Hang up &rarr; retained CDR excerpt, explained in website §4.5</li>
+                    <li>SIPp results: distinguish queue outcomes from scripted SIP success</li>
                 </ol>
             </div>
         </section>
@@ -212,15 +212,17 @@ exten =&gt; 2,1,Set(SELECTED_QUEUE=support) &rarr; Queue(${SELECTED_QUEUE},,,,12
                         <tr><th>Metric</th><th>Manual scenario</th><th>SIPp load</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>Calls generated</td><td class="num">TBD</td><td class="num">TBD</td></tr>
-                        <tr><td>Calls answered by agent</td><td class="num">TBD</td><td class="num">TBD</td></tr>
-                        <tr><td>Calls timed out / to voicemail</td><td class="num">TBD</td><td class="num">TBD</td></tr>
-                        <tr><td>Max callers waiting</td><td class="num">TBD</td><td class="num">TBD</td></tr>
-                        <tr><td>Average waiting time</td><td class="num">TBD</td><td class="num">TBD</td></tr>
+                        <tr><td>Queue entries</td><td class="num">9</td><td class="num">10</td></tr>
+                        <tr><td>Connected to agent</td><td class="num">3</td><td class="num">4</td></tr>
+                        <tr><td>Queue timeout exits</td><td class="num">5</td><td class="num">6</td></tr>
+                        <tr><td>Caller abandonment</td><td class="num">1</td><td class="num">0</td></tr>
+                        <tr><td>Max distinct waiting callers</td><td class="num">1</td><td class="num">5</td></tr>
+                        <tr><td>Mean wait, connected callers</td><td class="num">6 s</td><td class="num">63 s</td></tr>
                     </tbody>
                 </table>
-                <p class="note">A CDR sample is annotated in the documentation (<em>src, dst, duration, billsec,
-                    disposition</em>) — to be filled after executing the lab.</p>
+                <p class="note">Final SIPp run: exit 0, 10 scripted successes, 0 failures; agent service
+                    is counted separately using CONNECT. A separate fallback test saved a 33-second
+                    generated-tone voicemail. Sources and scope: website §4.8.</p>
             </div>
         </section>
 
@@ -237,7 +239,7 @@ exten =&gt; 2,1,Set(SELECTED_QUEUE=support) &rarr; Queue(${SELECTED_QUEUE},,,,12
                     <li><strong>Negative:</strong> steep learning curve, no default GUI, dialplan typos
                         silently change flows — we configured everything by hand to understand it.</li>
                     <li><strong>Our contribution:</strong> unified IVR→queue design via channel variable;
-                        dynamic agent login with <code>*88</code>/<code>*89</code>; original eSpeak-ng prompts;
+                         configured <code>*88</code>/<code>*89</code> login/logout (optional path not tested); eSpeak-ng prompts;
                         reproducible lab (SIPp + CDR + Wireshark) shipped with the docs.</li>
                 </ul>
             </div>

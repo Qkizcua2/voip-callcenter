@@ -1,0 +1,64 @@
+{
+  "events": {
+    "ENTERQUEUE": 10,
+    "RINGNOANSWER": 42,
+    "CONNECT": 4,
+    "EXITWITHTIMEOUT": 6,
+    "COMPLETEAGENT": 4
+  },
+  "peak_waiting": 5,
+  "connected_mean_wait_seconds": 63.0,
+  "all_mean_wait_seconds": 97.9,
+  "calls": [
+    {
+      "id": "1796147676.369",
+      "event": "CONNECT",
+      "wait_seconds": 109
+    },
+    {
+      "id": "1796147678.370",
+      "event": "EXITWITHTIMEOUT",
+      "wait_seconds": 121
+    },
+    {
+      "id": "1796147681.372",
+      "event": "EXITWITHTIMEOUT",
+      "wait_seconds": 120
+    },
+    {
+      "id": "1796147682.373",
+      "event": "EXITWITHTIMEOUT",
+      "wait_seconds": 120
+    },
+    {
+      "id": "1796147679.371",
+      "event": "EXITWITHTIMEOUT",
+      "wait_seconds": 124
+    },
+    {
+      "id": "1796147820.391",
+      "event": "CONNECT",
+      "wait_seconds": 6
+    },
+    {
+      "id": "1796147822.393",
+      "event": "CONNECT",
+      "wait_seconds": 47
+    },
+    {
+      "id": "1796147823.395",
+      "event": "CONNECT",
+      "wait_seconds": 90
+    },
+    {
+      "id": "1796147825.399",
+      "event": "EXITWITHTIMEOUT",
+      "wait_seconds": 122
+    },
+    {
+      "id": "1796147832.410",
+      "event": "EXITWITHTIMEOUT",
+      "wait_seconds": 120
+    }
+  ]
+}
