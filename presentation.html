@@ -36,10 +36,10 @@
                     <li>A call center is the point of contact between a company and its customers by phone.</li>
                     <li>Core components: <strong>IVR</strong> (menus driven by DTMF), <strong>queues</strong>
                         (callers wait for agents), <strong>agents</strong> (operators).</li>
-                    <li>Traditional solutions: proprietary platforms (Genesys, Cisco, Avaya) — expensive,
-                        per-agent licensing, complex.</li>
-                    <li>Open source alternative: <strong>Asterisk</strong> — the world&rsquo;s most popular
-                        open-source communications project. Native support for IVR, queues, agents.</li>
+                    <li>Local deployments offer control; managed services reduce infrastructure operation
+                        but add recurring charges and provider dependence.</li>
+                    <li><strong>Asterisk</strong> provides programmable call handling, IVR and queues;
+                        an agent desktop and reporting require additional integration.</li>
                 </ul>
             </div>
         </section>
@@ -54,8 +54,8 @@
                 <pre class="callflow"><code>Caller &rarr; (500) &rarr; IVR menu &rarr; (1) &rarr; Sales queue &rarr; ringall
                                                   &rarr; Agent 2001 answers &rarr; call bridged
                 Caller &rarr; (500) &rarr; IVR menu &rarr; (2) &rarr; Support queue &rarr; leastrecent
-                                                  &rarr; Agent 2002 answers &rarr; call bridged
-                Anyone &rarr; (500) &rarr; IVR menu &rarr; timeout &rarr; VoiceMail(1000)</code></pre>
+                                                  &rarr; Agent 2002 rings (no connected test retained)
+                No IVR digit &rarr; Sales queue &rarr; queue timeout &rarr; VoiceMail(1000)</code></pre>
                 <div class="features">
                     <span class="feature"><strong>IVR</strong><br>Welcome menu, options 1–2–0</span>
                     <span class="feature"><strong>Queue: Sales</strong><br><code>ringall</code>, timeout 15 s</span>
@@ -75,7 +75,7 @@
                 <ul>
                     <li><strong>Traditional (TDM):</strong> ACD on circuit-switched networks, rigid and vendor-locked.</li>
                     <li><strong>IP era (2000s):</strong> SIP-based contact centers — flexibility, agents anywhere.</li>
-                    <li><strong>Cloud (2010s+):</strong> CCaaS (Genesys, Amazon Connect), paid per agent — omnichannel + AI.</li>
+                    <li><strong>Managed services:</strong> CCaaS (Genesys, Amazon Connect), provider-specific pricing and features.</li>
                 </ul>
                 <h3 class="subtitle">Open-source landscape</h3>
                 <table class="soc">
@@ -84,13 +84,14 @@
                     </thead>
                     <tbody>
                         <tr><td>Asterisk</td><td>PBX / media server</td><td>Native (queues, IVR, agents)</td></tr>
-                        <tr><td>FreeSWITCH</td><td>PBX / media server</td><td>Native (modular, high load)</td></tr>
-                        <tr><td>Kamailio</td><td>SIP proxy</td><td>Signaling only, high scalability</td></tr>
+                        <tr><td>FreePBX</td><td>Asterisk PBX management</td><td>Web-based administration</td></tr>
+                        <tr><td>VICIdial</td><td>Contact center suite</td><td>Agent-oriented workflows</td></tr>
+                        <tr><td>Kamailio</td><td>SIP routing</td><td>Not a replacement for the lab's IVR/queues</td></tr>
                     </tbody>
                 </table>
                 <ul>
-                    <li><strong>Current trends:</strong> WebRTC agents (the &ldquo;website becomes the call center&rdquo;),
-                        AI routing and speech recognition in cloud platforms.</li>
+                    <li><strong>Current directions:</strong> browser communication, omnichannel integration and automated
+                        assistance. WebRTC alone is not a complete agent desktop.</li>
                 </ul>
             </div>
         </section>
@@ -234,10 +235,10 @@ exten =&gt; 2,1,Set(SELECTED_QUEUE=support) &rarr; Queue(${SELECTED_QUEUE},,,,12
             </header>
             <div class="slide-body">
                 <ul>
-                    <li><strong>Positive:</strong> PJSIP + dialplan + <code>app_queue</code> form a complete,
-                        zero-licence call center — many modules work together out of the box.</li>
-                    <li><strong>Negative:</strong> steep learning curve, no default GUI, dialplan typos
-                        silently change flows — we configured everything by hand to understand it.</li>
+                    <li><strong>Positive:</strong> control over IVR, queues and call handling without a proprietary
+                        engine licence. Administration and integration still have costs.</li>
+                    <li><strong>Trade-off:</strong> operational expertise is required; one VM is a single point
+                        of failure. SIP success and local RTP echo do not establish service quality.</li>
                     <li><strong>Our contribution:</strong> unified IVR→queue design via channel variable;
                          validated <code>*88</code>/<code>*89</code> login/logout (4 authenticated calls); eSpeak-ng prompts;
                         reproducible lab (SIPp + CDR + Wireshark) shipped with the docs.</li>
@@ -278,7 +279,7 @@ exten =&gt; 2,1,Set(SELECTED_QUEUE=support) &rarr; Queue(${SELECTED_QUEUE},,,,12
         <!-- slide counter -->
         <footer class="slide-footer">
             <span class="slide-counter" id="slideCounter">1/12</span>
-            <span class="slide-controls">&larr; &rarr; or Space — Esc to open web &amp; print</span>
+            <span class="slide-controls">&larr; &rarr; or Space — Esc to open web &amp; print · <a href="presentation-notes.md">Speaker notes</a></span>
         </footer>
 
     </div>

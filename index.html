@@ -109,50 +109,49 @@
             <h3>2.1 From circuit-switched call centers to IP</h3>
 
             <p>
-                The first call centers appeared in the 1970s and 1980s as rooms full of operators served by
-                an <strong>Automatic Call Distributor (ACD)</strong> connected to a time-division multiplexing
-                (TDM) private branch exchange (PBX). Calls were distributed by simple rules, and the
-                integration with company databases — so-called <em>Computer Telephony Integration (CTI)</em> —
-                was performed through proprietary links. These systems were effective, but expensive and
-                rigid: capacity was fixed by hardware, the software was vendor-locked, and agents had to be
-                physically present in the call center premises <a href="#ref-3">[3]</a>.
+                A call center combines call routing with a group of agents. An
+                <strong>Automatic Call Distributor (ACD)</strong> assigns incoming calls according
+                to a policy, while an <strong>Interactive Voice Response (IVR)</strong> system lets
+                callers select a service before speaking to an agent. Traditional installations
+                associated these functions with a PBX and specialized telephony equipment
+                <a href="#ref-3">[3]</a>. IP telephony allows signalling, media transport and
+                routing logic to be implemented using software and packet networks.
             </p>
 
             <p>
-                The convergence of voice and data networks in the early 2000s gave rise to the
-                <strong>IP call center</strong>. Voice is transported as packets using VoIP protocols such
-                as SIP <a href="#ref-4">[4]</a>, which removed the dependency on TDM hardware and allowed
-                agents to work from anywhere with a broadband connection. The call center logic itself
-                became software running on commodity servers — and this is precisely the niche into which
-                open-source PBX projects emerged. <strong>Asterisk</strong>, first released by Mark Spencer
-                in 2000, became the most widely deployed open-source communications platform and a common
-                foundation for both PBXs and call centers <a href="#ref-1">[1]</a>.
+                <strong>SIP</strong> establishes, modifies and terminates sessions; it does not
+                itself transport conversation audio <a href="#ref-4">[4]</a>. Session descriptions
+                negotiate media parameters, while RTP commonly transports audio. This separation
+                matters in practice: a SIP call can be established even when its audio path is
+                broken. Asterisk provides software-based call handling, including dialplan
+                applications for IVR and queues <a href="#ref-1">[1]</a> <a href="#ref-14">[14]</a>.
             </p>
 
             <h3>2.2 The cloud and omnichannel era</h3>
 
             <p>
-                Since the 2010s the industry has been shifting towards <strong>Contact Center as a Service
-                (CCaaS)</strong>: fully managed platforms such as Amazon Connect
-                <a href="#ref-5">[5]</a> or Genesys Cloud <a href="#ref-6">[6]</a> are rented per agent per
-                month instead of being owned. Alongside voice, modern systems unify email, web chat and
-                messaging apps into a single agent desktop (<em>omnichannel</em>), and the COVID-19 pandemic
-                greatly accelerated the adoption of fully remote agent teams.
+                Managed services such as Amazon Connect <a href="#ref-5">[5]</a> and Genesys
+                Cloud <a href="#ref-6">[6]</a> offer contact center functionality as a hosted
+                service. Depending on the product and plan, this can include routing across
+                several communication channels, reporting and integration with business
+                applications. Managed services reduce the infrastructure operated by the
+                customer, but introduce recurring charges and dependencies on the provider,
+                connectivity and contractual terms.
             </p>
 
             <p>
-                The commercial licensing model, however, remains costly: large platforms charge tens of euros
-                per agent every month, which for schools, small businesses, non-profit organizations and
-                developing markets is often prohibitive. This economic gap is the main reason why open-source
-                call center solutions remain relevant — they require only commodity hardware and offer
-                essentially unlimited seats.
+                A locally operated system gives the organization control over configuration,
+                integration and deployment, but also responsibility for patching, backups,
+                access control, monitoring and service continuity. Open-source licensing does
+                not remove these operational costs. Neither model is automatically cheaper or
+                more secure: the decision depends on scale, requirements and technical resources.
             </p>
 
-            <h3>2.3 Open-source platforms</h3>
+            <h3>2.3 Comparing platforms at the right level</h3>
 
             <p>
-                Several open-source projects address the call center domain. They can be grouped by the role
-                they play in a VoIP infrastructure:
+                A telephony engine, a PBX administration interface and a contact center suite
+                address different layers. They should not be treated as interchangeable products:
             </p>
 
             <ul>
@@ -164,15 +163,14 @@
                     top of it <a href="#ref-2">[2]</a>.
                 </li>
                 <li>
-                    <strong>FreeSWITCH</strong> — a fork of Asterisk created in 2006 with a more modular
-                    architecture; it performs well under very high load, but is generally considered more
-                    complex to configure <a href="#ref-7">[7]</a> <a href="#ref-2">[2]</a>.
+                    <strong>FreeSWITCH</strong> — another communications platform to consider when
+                    selecting an engine <a href="#ref-7">[7]</a>. It is a separate project, not
+                    an Asterisk fork; no comparative capacity benchmark is performed in this lab.
                 </li>
                 <li>
-                    <strong>Kamailio / OpenSIPS</strong> — SIP proxies (routers, not media servers) able to
-                    handle hundreds of thousands of simultaneous users. In large deployments they are often
-                    placed in front of Asterisk farms as a signaling tier, while Asterisk handles the media
-                    and the call center logic <a href="#ref-8">[8]</a>.
+                    <strong>Kamailio</strong> — primarily a SIP signalling and routing platform
+                    <a href="#ref-8">[8]</a>. It is not a drop-in replacement for this lab's
+                    Asterisk IVR and queue applications.
                 </li>
             </ul>
 
@@ -181,34 +179,34 @@
                     <tr>
                         <th>Platform</th>
                         <th>Role</th>
-                        <th>Call center features</th>
-                        <th>Typical scale</th>
+                        <th>Relevant strength</th>
+                        <th>Main consideration</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td>Asterisk</td>
                         <td>PBX / media server</td>
-                        <td>Native (queues, IVR, agents)</td>
-                        <td>SMEs to carriers</td>
+                        <td>Direct control of IVR, queues and call handling</td>
+                        <td>Agent desktop and reporting need additional integration</td>
                     </tr>
                     <tr>
-                        <td>FreeSWITCH</td>
-                        <td>PBX / media server</td>
-                        <td>Native (modular)</td>
-                        <td>High-load platforms</td>
+                        <td>FreePBX <a href="#ref-22">[22]</a></td>
+                        <td>Web-based administration of an Asterisk PBX</td>
+                        <td>Reduces manual editing of PBX configuration</td>
+                        <td>Not a substitute telephony engine; GUI-managed configuration has its own conventions</td>
                     </tr>
                     <tr>
-                        <td>Kamailio</td>
-                        <td>SIP proxy / router</td>
-                        <td>None (signaling only)</td>
-                        <td>Hundreds of thousands of users</td>
+                        <td>VICIdial <a href="#ref-9">[9]</a></td>
+                        <td>Contact center suite built around Asterisk</td>
+                        <td>Agent-oriented workflows beyond a basic PBX</td>
+                        <td>More components to deploy and maintain</td>
                     </tr>
                     <tr>
-                        <td>Commercial (Genesys, Cisco)</td>
-                        <td>Turnkey suite</td>
-                        <td>Full omnichannel + AI</td>
-                        <td>Enterprise, pay per agent</td>
+                        <td>Amazon Connect / Genesys Cloud <a href="#ref-5">[5]</a> <a href="#ref-6">[6]</a></td>
+                        <td>Managed contact center services</td>
+                        <td>Hosted routing and provider-specific integrations</td>
+                        <td>Assess pricing model, feature availability, data location and provider dependence</td>
                     </tr>
                 </tbody>
             </table>
@@ -216,21 +214,21 @@
             <h3>2.4 Current trends</h3>
 
             <p>
-                Two trends are currently reshaping the field. First, <strong>WebRTC</strong> turns the web
-                browser into a full agent desktop: agents need no installed softphone, and as the course
-                material states, <em>&ldquo;the website becomes the call center&rdquo;</em>
-                <a href="#ref-10">[10]</a> <a href="#ref-11">[11]</a>. Gateways such as Asterisk can translate
-                between WebRTC and SIP, which is exactly the technology behind modern browser-based agent
-                consoles. Second, <strong>artificial intelligence</strong> (automatic speech recognition,
-                real-time transcription, chatbots and sentiment-based routing) is moving from research into
-                production — mostly in cloud platforms, but increasingly integrable with open-source stacks
-                through external APIs.
+                Important directions include remote access, browser-based communication,
+                integration with customer records, omnichannel workflows and automated assistance.
+                <strong>WebRTC</strong> supports real-time communication in browsers
+                <a href="#ref-10">[10]</a> <a href="#ref-11">[11]</a>, but does not itself
+                provide agent routing or a complete contact center application. Automated
+                transcription and assistance also raise questions about privacy, retention,
+                accuracy and human supervision.
             </p>
 
             <div class="callout info">
-                <strong>Where our project fits:</strong> this project builds on Asterisk — the most
-                established open-source platform — and implements on it the three pillars that every call
-                center, cloud or on-premises, still relies on: an IVR, call queues and agents.
+                <strong>Where our project fits:</strong> direct Asterisk configuration exposes
+                the relationship between endpoints, dialplan decisions and queue behaviour.
+                The implementation is voice-only: browser agent desktops, AI routing and
+                high availability are outside its scope. This is a learning choice, not a
+                claim that Asterisk alone replaces every function of a commercial suite.
             </div>
         </section>
 
@@ -1035,39 +1033,40 @@ sudo bash run_loadtest.sh 10 5</code></pre>
             <h3>5.1 Our opinion on the topic</h3>
 
             <p>
-                Working on this topic changed our view of call centers. Before the project we saw them as
-                old-fashioned rooms full of headsets; after configuring one ourselves we realized that the
-                <em>logic</em> is what matters, not the hardware. Even in 2026, when chat bots and messaging
-                apps are everywhere, a voice call is still the fastest way to resolve an urgent or complex
-                problem, and the same three mechanisms — menu, queue, agent — are present in cloud platforms
-                costing hundreds of euros per agent per month.
+                Asterisk is a useful choice when understanding and controlling call handling
+                matters more than obtaining a ready-made agent application. A dialplan can
+                connect menu selection, queue entry and a fallback destination. However,
+                flexibility comes with responsibility: configuration must be tested, and
+                signalling problems must be distinguished from media and application problems.
             </p>
 
             <p>
-                Our opinion on <strong>Asterisk</strong> is two-sided. On the positive side, it is extremely
-                complete: PJSIP, the dialplan, <code>app_queue</code>, voicemail, CDR and AMI all worked
-                together in a single application, without buying any licence. On the negative side, the
-                learning curve is steep: the same name can be reused for different PJSIP object types,
-                a single typo in the dialplan silently changes the call flow, and Asterisk has no graphical
-                interface by default (FreePBX exists, but we intentionally configured everything by hand to
-                understand what happens underneath). Debugging with <code>asterisk -rvvv</code> and Wireshark
-                was essential — and educational.
+                For a small organization with technical support, a self-managed deployment may
+                be reasonable. Without that support, a managed service may be preferable even
+                if its direct service charges are higher. The comparison should include
+                administration, integration, continuity and security, rather than licensing alone.
+                In this laboratory, manually configured Asterisk makes the call flow visible;
+                a graphical PBX interface such as FreePBX would address a different usability need.
             </p>
 
             <p>
-                We are also aware of the limits of our implementation. One Asterisk instance is a single
-                point of failure; the built-in queues do not provide omnichannel routing, AI-based
-                prioritization or detailed analytics; and CDR files are only raw data, not reports. For a
-                production contact center, a redundant cluster, a database-backed agent directory and a
-                monitoring stack such as HOMER <a href="#ref-15">[15]</a> would be needed. Nevertheless, for
-                learning and for a small organization, we consider open-source Asterisk an excellent choice.
+                The implementation has important limits: one VM is a single point of failure,
+                the workflow is voice-only, and the small tests do not establish production
+                capacity. Ten successful SIPp scenarios do not mean ten agent-served calls:
+                the IVR answers the SIP dialog before the queue connects an agent. The
+                IP-identified load endpoint is a restricted lab convenience, not a production
+                access policy. The local RTP echo verifies packet exchange, not listening
+                quality or MOS. Production priorities would depend on requirements, but could
+                include redundancy, TLS/SRTP and monitoring such as HOMER
+                <a href="#ref-15">[15]</a> <a href="#ref-17">[17]</a>.
             </p>
 
             <h3>5.2 Our contribution to the elaboration of the project</h3>
 
             <p>
-                The assignment explicitly asks for our own contribution to the elaboration of the project.
-                Our work goes beyond following a configuration tutorial in the following points:
+                The contribution is the implemented and documented combination of configuration
+                and evidence, not the invention of IVR or a new queue algorithm. The retained
+                deliverables demonstrate the following:
             </p>
 
             <ol>
@@ -1086,42 +1085,43 @@ sudo bash run_loadtest.sh 10 5</code></pre>
                     must first be disabled for dynamic operation.
                 </li>
                 <li>
-                    <strong>Fully original voice prompts.</strong> The IVR recordings are generated with
-                    eSpeak-ng and resampled with sox (§4.3). No copyrighted audio library is used, and the
-                    whole prompt set can be regenerated from a single command.
+                    <strong>Regenerable voice prompts.</strong> The custom IVR prompts are generated
+                    from text with eSpeak-ng and resampled with sox (§4.3), rather than requiring
+                    a manually recorded prompt set.
                 </li>
                 <li>
                     <strong>A reproducible validation method.</strong> We did not limit ourselves to a manual
-                    call: SIPp generates controlled load against the queue, while CDR, <code>queue show</code>
-                    and a Wireshark RTP capture provide three independent views of the same calls.
-                    Combining these tools comes directly from the course material
-                    <a href="#ref-15">[15]</a> <a href="#ref-19">[19]</a> and, as far as we know, is not
-                    presented as a single workflow in any of the lectures.
+                    call: SIPp checks scripted signalling, <code>queue_log</code> identifies
+                    queue outcomes and waiting times, CDR provides accounting, and a separate
+                    RTP probe measures local packet exchange. These tools answer different
+                    questions and must not be treated as equivalent
+                    <a href="#ref-15">[15]</a> <a href="#ref-19">[19]</a>.
                 </li>
                 <li>
-                    <strong>A comparison of queue strategies in practice.</strong> Two queues use different
-                    strategies (<code>ringall</code> for Sales, <code>leastrecent</code> for Support) so their
-                    behaviour can be compared during the same demonstration, instead of merely listing the
-                    strategies in theory.
+                    <strong>Two IVR destinations.</strong> Sales uses <code>ringall</code> and
+                    Support is configured with <code>leastrecent</code>. Support has only one
+                    member, so its recorded routing does not establish a comparative benchmark
+                    of the two distribution strategies.
                 </li>
                 <li>
                     <strong>Documentation as a deliverable.</strong> The configuration files are shipped
                     together with this website, and every step of the lab is documented with expected
                     output and a troubleshooting checklist, so the project can be reproduced by another
-                    student without assistance.
+                    student using the accompanying lab guide and its stated assumptions.
                 </li>
             </ol>
 
-            <h3>5.3 What we learned</h3>
+            <h3>5.3 Lessons supported by the tests</h3>
 
             <p>
-                Technically, we learned how SIP registration and authentication work in practice, how to
-                build a dialplan and an IVR, how call queues distribute calls and how CDR and AMI expose
-                what happened inside Asterisk. We also practised network analysis with Wireshark and traffic
-                generation with SIPp. Academically, the most valuable lesson was understanding why the
-                protocols studied in the first half of the course — SDP offer/answer, early media, DTMF
-                transport, RTP — are not abstract theory but the mechanisms that make a queue announcement
-                or a menu press work.
+                The main technical lesson is to validate each layer separately. A SIP answer
+                does not prove agent service, a queue timeout does not prove a saved voicemail,
+                and a loaded module does not necessarily mean its application is registered.
+                The failed initial SIPp run and voicemail repair illustrate why expected
+                behaviour must be checked against logs. The recorded tests also demonstrate
+                the distinction between configured functions, verified membership changes,
+                local media measurements and production service quality. AMI is discussed as
+                an integration option, not claimed as an implemented monitoring dashboard.
             </p>
         </section>
 
@@ -1222,6 +1222,8 @@ sudo bash run_loadtest.sh 10 5</code></pre>
                     VoIP — protocols, RTP, DTMF (RFC 2833) and bandwidth.</em> VSB-TU Ostrava, 2024.</li>
                 <li id="ref-21">F. Řezáč. <em>VoIP I — Lecture slides 12: Quality in IP telephony —
                     MOS, PESQ, E-model, packet loss, delay, jitter and QoS.</em> VSB-TU Ostrava, 2024.</li>
+                <li id="ref-22">FreePBX. <em>Open Source IP PBX.</em> Available at:
+                    https://www.freepbx.org/.</li>
             </ol>
         </section>
 
