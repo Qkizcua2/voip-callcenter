@@ -16,6 +16,8 @@ The website is static HTML/CSS/JS — no build step is required.
 | `index.html` | Single-page documentation with the seven sections required by the assignment |
 | `presentation.html` | 12 slides for the 10-minute presentation (semana 14) |
 | `presentation-notes.md` | Proposed speaker allocation, English script and rehearsal checklist |
+| `video-intro.html` | Short architecture/tools deck: slides 1–5 before the video demo, slide 6 after |
+| `video-intro-notes.md` | Timing and recording order for the short video deck |
 | `css/styles.css` | Styles (sidebar navigation, code listings, responsive layout) |
 | `css/presentation.css` | Dark theme for the slides |
 | `js/main.js` | Scroll-spy navigation and mobile menu |

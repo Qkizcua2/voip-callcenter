@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Center on Asterisk — Short Video Presentation</title>
+    <link rel="stylesheet" href="css/presentation.css">
+    <link rel="stylesheet" href="css/video-intro.css">
+</head>
+<body>
+    <main class="slide-deck">
+        <section class="slide active" id="intro-title">
+            <header class="slide-header">
+                <span class="slide-kicker">VoIP I · Topic 8 · Laboratory demonstration</span>
+                <h1>Call Center on Asterisk</h1>
+            </header>
+            <div class="slide-body hero">
+                <p class="lead">From an incoming call to the right agent.</p>
+                <div class="flow-strip" role="group" aria-label="Core call center functions">
+                    <span>IVR menu</span><b aria-hidden="true">→</b><span>Call queue</span><b aria-hidden="true">→</b><span>Agent</span>
+                </div>
+                <p class="subtitle-text">Configure the system. Demonstrate a call. Verify the evidence.</p>
+                <div class="authors">
+                    <p>Sergio Alcaide Nieto</p>
+                    <p>Carlos Antonio Alonso Antona</p>
+                </div>
+                <p class="note">VSB-TU Ostrava · Faculty of Electrical Engineering and Computer Science</p>
+            </div>
+        </section>
+
+        <section class="slide" id="intro-objective">
+            <header class="slide-header">
+                <span class="slide-kicker">Introduction</span>
+                <h2>What does the system do?</h2>
+            </header>
+            <div class="slide-body">
+                <div class="three-cards">
+                    <article class="info-card"><span class="card-number">01</span><h3>IVR</h3><p>A voice menu lets the caller select Sales or Support using keypad digits.</p></article>
+                    <article class="info-card"><span class="card-number">02</span><h3>Queue</h3><p>Callers wait while Asterisk tries the configured agents.</p></article>
+                    <article class="info-card"><span class="card-number">03</span><h3>Agent</h3><p>An agent answers. If no one answers, the queue timeout leads to voicemail.</p></article>
+                </div>
+                <p class="takeaway"><strong>Why Asterisk?</strong> Direct control of the call flow using open-source telephony software.</p>
+                <p class="note">Asterisk is the engine; FreePBX manages an Asterisk PBX; cloud services operate more of the infrastructure for the customer.</p>
+            </div>
+        </section>
+
+        <section class="slide" id="intro-architecture">
+            <header class="slide-header">
+                <span class="slide-kicker">Architecture · One laptop, one virtual machine</span>
+                <h2>Our laboratory setup</h2>
+            </header>
+            <div class="slide-body">
+                <div class="architecture">
+                    <article class="machine host">
+                        <span class="machine-label">Physical computer</span>
+                        <h3>Windows host</h3>
+                        <p class="ip">192.168.56.1</p>
+                        <ul><li>Linphone: caller <strong>1000</strong></li><li>Linphone: agents <strong>2001 / 2002</strong></li><li>Wireshark and web browser</li></ul>
+                    </article>
+                    <div class="network-link"><strong>SIP ↔ RTP</strong><span>Host-only network</span><span>192.168.56.0/24</span></div>
+                    <article class="machine guest">
+                        <span class="machine-label">VirtualBox virtual machine</span>
+                        <h3>Ubuntu 24.04 LTS</h3>
+                        <p class="ip">192.168.56.100</p>
+                        <ul><li><strong>Asterisk 20</strong>: IVR, queues, voicemail</li><li>SIPp: automated test calls</li><li>tshark, queue log and CDR</li></ul>
+                    </article>
+                </div>
+                <div class="network-notes"><p><strong>Adapter 1 · NAT</strong><br>10.0.2.15 · Internet access for installation</p><p><strong>Adapter 2 · Host-only</strong><br>Private communication between host and VM</p></div>
+                <p class="note">Three SIP accounts, not three VMs. Same-VM SIPp traffic uses loopback.</p>
+            </div>
+        </section>
+
+        <section class="slide" id="intro-tools">
+            <header class="slide-header">
+                <span class="slide-kicker">Software and protocols</span>
+                <h2>What we used</h2>
+            </header>
+            <div class="slide-body">
+                <table class="soc tools-table">
+                    <thead><tr><th>Tool</th><th>Role in the project</th></tr></thead>
+                    <tbody>
+                        <tr><td>VirtualBox + Ubuntu</td><td>Isolated Asterisk server inside one VM</td></tr>
+                        <tr><td>Asterisk / PJSIP</td><td>SIP accounts, dialplan, IVR, queues and voicemail</td></tr>
+                        <tr><td>Linphone</td><td>Caller and agent softphones on Windows</td></tr>
+                        <tr><td>SIPp</td><td>Repeatable load and authenticated agent-control tests</td></tr>
+                        <tr><td>Wireshark / tshark</td><td>Inspect SIP signalling and RTP packets</td></tr>
+                        <tr><td>eSpeak-ng + SoX</td><td>Generate and convert the custom IVR prompts</td></tr>
+                    </tbody>
+                </table>
+                <div class="protocols"><span><strong>SIP</strong> · signalling · UDP 5060</span><span><strong>RTP</strong> · audio · server UDP 10000–20000</span><span><strong>PCMU</strong> · G.711 μ-law codec</span></div>
+            </div>
+        </section>
+
+        <section class="slide" id="intro-demo">
+            <header class="slide-header">
+                <span class="slide-kicker">Next: screen recording of the laboratory</span>
+                <h2>Follow one real call</h2>
+            </header>
+            <div class="slide-body">
+                <ol class="demo-steps">
+                    <li><strong>Check registration</strong><span>Show the caller and agent contacts.</span></li>
+                    <li><strong>Caller 1000 dials 500</strong><span>Asterisk answers and plays the IVR menu.</span></li>
+                    <li><strong>Press 1 → Sales</strong><span>The call enters the Sales queue; agents ring.</span></li>
+                    <li><strong>Agent 2001 answers</strong><span>Show the connected call and server channels.</span></li>
+                    <li><strong>Hang up and inspect the log</strong><span>Queue events verify connection and completion.</span></li>
+                </ol>
+                <p class="takeaway">A SIP answer from the IVR is <strong>not</strong> the same as an agent answering the queued call.</p>
+            </div>
+        </section>
+
+        <section class="slide" id="intro-results">
+            <header class="slide-header">
+                <span class="slide-kicker">Closing slide · Show after the demo</span>
+                <h2>Verified results &amp; conclusion</h2>
+            </header>
+            <div class="slide-body">
+                <div class="three-cards results-cards">
+                    <article class="info-card"><strong class="result-number">10 / 10</strong><h3>SIPp scenarios completed</h3><p>Final load run: zero scripted failures.</p></article>
+                    <article class="info-card"><strong class="result-number">4 + 6</strong><h3>Queue outcomes</h3><p>Four agent connections; six queue timeout exits.</p></article>
+                    <article class="info-card"><strong class="result-number">5</strong><h3>Maximum waiting</h3><p>Connected callers waited 63 seconds on average.</p></article>
+                </div>
+                <p class="supplementary">Separate tests: <strong>saved voicemail</strong> · <strong>authenticated login/logout</strong> · <strong>local RTP echo</strong></p>
+                <p class="takeaway"><strong>Assessment:</strong> flexible call handling, but configuration and operation require expertise.</p>
+                <p class="note">One VM; small controlled tests. No production-capacity, high-availability or MOS claim. The load test preceded the separately verified voicemail repair.</p>
+                <p class="references-link"><a href="index.html#references">Sources, complete configuration and retained evidence → project website</a></p>
+            </div>
+        </section>
+
+        <footer class="slide-footer">
+            <span id="slideCounter" aria-live="polite">1/6</span>
+            <span>← → / Space · F11 for full screen · Slide 6 after the demo</span>
+        </footer>
+    </main>
+    <script src="js/presentation.js"></script>
+</body>
+</html>
